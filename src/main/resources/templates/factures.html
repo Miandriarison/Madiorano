@@ -2,28 +2,80 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Gestion des Factures - Madiorano Eau</title>
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <title>Madiorano — Gestion des factures</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --madiorano-blue: #004aad;
+            --madiorano-green-1: #2ebf6b;
+            --madiorano-green-2: #17a34a;
+        }
+        body { background-color: #f0f4f8; }
+        .navbar-custom { background-color: var(--madiorano-blue); }
+        .navbar-custom .navbar-brand, .navbar-custom .nav-link { color: #fff !important; }
+        .navbar-custom .nav-link.active {
+            background-color: #fff;
+            color: #000 !important;
+            border-radius: 8px;
+            padding: 6px 12px;
+        }
+        .card { border-radius: 12px; }
+        .btn-add {
+            background: linear-gradient(90deg, var(--madiorano-green-1), var(--madiorano-green-2));
+            border: none;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(23,163,74,0.18);
+        }
+        .btn-add:hover { opacity: 0.9; }
+        .table-primary th { background-color: rgba(0,74,173,0.12); }
+        .navbar-custom .nav-link.active {
+            background-color: #fff;
+            color: #004aad !important;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-weight: 600;
+        }
+
+    </style>
 </head>
-<body class="bg-light">
+<body>
 
-<div class="container mt-4">
-    <h2 class="text-center text-primary mb-4">💧 Gestion des Factures</h2>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-custom mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">Madiorano</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/abonnes">Abonnés</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Compteurs</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/factures">Factures</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
 
-    <div class="card p-3 mb-3 shadow-sm">
-        <h5>Ajouter une Facture</h5>
+<div class="container">
+    <!-- Formulaire d’ajout de facture -->
+    <div class="card p-4 mb-4 shadow-sm">
+        <h4 class="mb-3">Ajouter une Facture</h4>
         <form th:action="@{/factures/save}" method="post" class="row g-3">
             <div class="col-md-3">
                 <label>Abonné</label>
                 <select name="abonne.id" class="form-control" required>
-    <option th:each="ab : ${abonnes}"
-            th:value="${ab.id}"
-            th:text="|${ab.nom} ${ab.prenom}|">
-    </option>
-</select>
-
-
+                    <option th:each="ab : ${abonnes}"
+                            th:value="${ab.id}"
+                            th:text="${ab.nom}">
+                    </option>
+                </select>
             </div>
 
             <div class="col-md-3">
@@ -37,57 +89,62 @@
             </div>
 
             <div class="col-md-3 align-self-end">
-                <button type="submit" class="btn btn-success w-100">Ajouter</button>
+                <button type="submit" class="btn btn-add w-100">Ajouter</button>
             </div>
         </form>
     </div>
 
-    <table class="table table-striped table-hover shadow-sm">
-        <thead class="table-primary">
-            <tr>
-                <th>ID</th>
-                <th>Abonné</th>
-                <th>Mois</th>
-                <th>Consommation</th>
-                <th>Montant (Ar)</th>
-                <th>Statut</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="facture : ${facturesPage.content}">
-                <td th:text="${facture.id}"></td>
-                <td th:text="${facture.abonne.nom} + ' ' + ${facture.abonne.prenom}"></td>
-                <td th:text="${facture.moisFacture}"></td>
-                <td th:text="${facture.consommation}"></td>
-                <td th:text="${facture.montant}"></td>
-                <td>
-                    <span th:classappend="${facture.statutPaiement == 'Payé'} ? 'badge bg-success' : 'badge bg-warning' "
-                          th:text="${facture.statutPaiement}"></span>
-                </td>
-                <td>
-                    <a th:href="@{'/factures/payer/' + ${facture.id}}" class="btn btn-sm btn-outline-success">💰 Payer</a>
-                    <a th:href="@{'/factures/delete/' + ${facture.id}}" class="btn btn-sm btn-outline-danger">🗑️ Supprimer</a>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+    <!-- Tableau des factures -->
+    <div class="card p-4 shadow-sm">
+        <h4 class="mb-3">Liste des Factures</h4>
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-primary">
+                <tr>
+                    <th>ID</th>
+                    <th>Abonné</th>
+                    <th>Mois</th>
+                    <th>Consommation</th>
+                    <th>Montant (Ar)</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="facture : ${facturesPage.content}">
+                    <td th:text="${facture.id}"></td>
+                    <td th:text="${facture.abonne.nom}"></td>
+                    <td th:text="${facture.moisFacture}"></td>
+                    <td th:text="${facture.consommation}"></td>
+                    <td th:text="${facture.montant}"></td>
+                    <td>
+                        <span th:classappend="${facture.statutPaiement == 'Payé'} ? 'badge bg-success' : 'badge bg-warning'"
+                              th:text="${facture.statutPaiement}"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{'/factures/payer/' + ${facture.id}}" class="btn btn-sm btn-outline-success">💰 Payer</a>
+                        <a th:href="@{'/factures/delete/' + ${facture.id}}" class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('Supprimer cette facture ?');">🗑️ Supprimer</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
 
-    <!-- Pagination -->
-    <nav th:if="${facturesPage.totalPages > 1}">
-        <ul class="pagination justify-content-center">
-            <li class="page-item" th:classappend="${facturesPage.first} ? 'disabled'">
-                <a class="page-link" th:href="@{'/factures?page=' + ${facturesPage.number - 1}}">Précédent</a>
-            </li>
-            <li class="page-item" th:each="i : ${#numbers.sequence(0, facturesPage.totalPages - 1)}"
-                th:classappend="${facturesPage.number == i} ? 'active'">
-                <a class="page-link" th:href="@{'/factures?page=' + ${i}}" th:text="${i + 1}"></a>
-            </li>
-            <li class="page-item" th:classappend="${facturesPage.last} ? 'disabled'">
-                <a class="page-link" th:href="@{'/factures?page=' + ${facturesPage.number + 1}}">Suivant</a>
-            </li>
-        </ul>
-    </nav>
+        <!-- Pagination -->
+        <nav th:if="${facturesPage.totalPages > 1}">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${facturesPage.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/factures?page=' + ${facturesPage.number - 1}}">Précédent</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, facturesPage.totalPages - 1)}"
+                    th:classappend="${facturesPage.number == i} ? 'active'">
+                    <a class="page-link" th:href="@{'/factures?page=' + ${i}}" th:text="${i + 1}"></a>
+                </li>
+                <li class="page-item" th:classappend="${facturesPage.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/factures?page=' + ${facturesPage.number + 1}}">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
 </div>
 </body>
 </html>

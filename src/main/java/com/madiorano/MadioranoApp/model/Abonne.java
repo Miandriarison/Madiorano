@@ -14,7 +14,6 @@ public class Abonne {
     private Long id;
 
     private String nom;
-    private String prenom; // ✅ Ajout du prénom
     private String adresse;
     private String telephone;
 }
