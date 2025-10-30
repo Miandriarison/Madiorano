@@ -9,25 +9,30 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/abonnes")
 public class AbonneController {
 
     private final AbonneService abonneService;
-    private static final int PAGE_SIZE = 10;
+    private static final int PAGE_SIZE = 9;
 
     public AbonneController(AbonneService abonneService) {
         this.abonneService = abonneService;
     }
 
     @GetMapping
-    public String listAbonnes(Model model, @RequestParam(defaultValue = "0") int page) {
-        if (page < 0) page = 0;
+    public String listAbonnes(Model model,
+                          @RequestParam(defaultValue = "0") int page,
+                          @RequestParam(required = false) String keyword) {
+    if (page < 0) page = 0;
         Pageable pageable = PageRequest.of(page, PAGE_SIZE);
-        Page<Abonne> abonnesPage = abonneService.getAll(pageable);
+        Page<Abonne> abonnesPage = abonneService.search(keyword, pageable);
 
         model.addAttribute("abonnesPage", abonnesPage);
         model.addAttribute("abonne", new Abonne());
+        model.addAttribute("keyword", keyword);
         return "abonnes";
     }
 
@@ -43,16 +48,10 @@ public class AbonneController {
         return "redirect:/abonnes";
     }
 
-    /*
-     * Remarque :
-     * - Le mapping /edit/{id} existait dans ta version. Ici on le laisse optionnel.
-     * - L'édition principale se fait côté client (modal) : le bouton "Modifier" ouvre le modal et envoie au POST /abonnes/save.
-     */
-    // @GetMapping("/edit/{id}")
-    // public String editAbonne(@PathVariable Long id, Model model) {
-    //     Abonne abonne = abonneService.findById(id);
-    //     model.addAttribute("abonne", abonne);
-    //     model.addAttribute("abonnesPage", abonneService.getAll(PageRequest.of(0, 5)));
-    //     return "abonnes";
-    // }
+    // 🔍 Endpoint AJAX de recherche
+    @GetMapping("/search")
+    @ResponseBody
+    public List<Abonne> searchAbonnes(@RequestParam String keyword) {
+        return abonneService.search(keyword);
+    }
 }

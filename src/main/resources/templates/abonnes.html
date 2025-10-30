@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Madiorano — Gestion des abonnés</title>
 
-    <!-- Bootstrap CDN -->
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -16,14 +16,28 @@
         }
         body { background-color: #f0f4f8; }
         .navbar-custom { background-color: var(--madiorano-blue); }
-        .navbar-custom .navbar-brand, .navbar-custom .nav-link { color: #ffffff !important; }
+        .navbar-custom .navbar-brand, .navbar-custom .nav-link { color: #fff !important; }
         .card { border-radius: 12px; }
         .btn-add {
             background: linear-gradient(90deg, var(--madiorano-green-1), var(--madiorano-green-2));
-            border: none; color: #fff;
+            border: none;
+            color: #fff;
             box-shadow: 0 4px 10px rgba(23,163,74,0.18);
         }
+        .btn-add:hover { opacity: 0.9; }
         .table-primary th { background-color: rgba(0,74,173,0.12); }
+        .search-box {
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            padding: 8px 18px;
+            width: 280px;
+            transition: all 0.2s ease;
+        }
+        .search-box:focus {
+            outline: none;
+            border-color: var(--madiorano-blue);
+            box-shadow: 0 0 6px rgba(0,74,173,0.4);
+        }
     </style>
 </head>
 <body>
@@ -41,7 +55,7 @@
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item"><a class="nav-link active" href="/abonnes">Abonnés</a></li>
                 <li class="nav-item"><a class="nav-link" href="#">Compteurs</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Factures</a></li>
+                <li class="nav-item"><a class="nav-link" href="factures">Factures</a></li>
             </ul>
         </div>
     </div>
@@ -49,25 +63,23 @@
 
 <div class="container">
 
-    <!-- Bouton pour afficher le formulaire (vert) -->
+    <!-- Bouton + total -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <button id="btnToggleForm"
-                    class="btn btn-add"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#formAbonne"
-                    aria-expanded="false"
-                    aria-controls="formAbonne">
+            <button id="btnToggleForm" class="btn btn-add"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#formAbonne"
+                    aria-expanded="false" aria-controls="formAbonne">
                 Ajouter un Abonné
             </button>
         </div>
         <div>
-            <small class="text-muted">Total abonnés : <span th:text="${abonnesPage.totalElements}">0</span></small>
+            <small class="text-muted">Total abonnés :
+                <span th:text="${abonnesPage.totalElements}">0</span>
+            </small>
         </div>
     </div>
 
-    <!-- Formulaire caché (collapse) pour AJOUT -->
+    <!-- Formulaire caché -->
     <div class="collapse" id="formAbonne">
         <div class="card p-4 mb-4 shadow-sm mt-3">
             <h4 class="mb-3" th:text="${abonne.id} != null ? 'Modifier Abonné' : 'Ajouter un Abonné'">Ajouter un Abonné</h4>
@@ -92,33 +104,39 @@
 
     <!-- Liste des abonnés -->
     <div class="card p-4 shadow-sm">
-        <h4 class="mb-3">Liste des abonnés</h4>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">Liste des abonnés</h4>
+            <form method="get" action="/abonnes" class="d-flex">
+                <input type="text" id="searchInput" name="keyword" th:value="${keyword}" class="search-box" placeholder="🔍 Rechercher...">
+            </form>
+        </div>
 
-        <table class="table table-striped table-hover align-middle">
+        <table id="abonnesTable" class="table table-striped table-hover align-middle">
             <thead class="table-primary">
             <tr>
-                <th>ID</th><th>Nom</th><th>Adresse</th><th>Téléphone</th><th style="width:190px">Action</th>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Adresse</th>
+                <th>Téléphone</th>
+                <th style="width:190px">Action</th>
             </tr>
             </thead>
-            <tbody>
-            <tr th:each="abonne : ${abonnesPage.content}">
-                <td th:text="${abonne.id}">1</td>
-                <td th:text="${abonne.nom}">Rakoto</td>
-                <td th:text="${abonne.adresse}">Centre</td>
-                <td th:text="${abonne.telephone}">034xxxxxxx</td>
-                <td>
-                    <!-- Modifier via modal : th:attr pour éviter problèmes d'échappement -->
-                    <button type="button" class="btn btn-warning btn-sm"
-                            data-bs-toggle="modal" data-bs-target="#editAbonneModal"
-                            th:attr="data-id=${abonne.id}, data-nom=${abonne.nom}, data-adresse=${abonne.adresse}, data-telephone=${abonne.telephone}">
-                        Modifier
-                    </button>
-
-                    <!-- Supprimer -->
-                    <a th:href="@{'/abonnes/delete/' + ${abonne.id}}" class="btn btn-danger btn-sm ms-1"
-                       onclick="return confirm('Supprimer cet abonné ?');">Supprimer</a>
-                </td>
-            </tr>
+            <tbody id="abonnesBody">
+                <tr th:each="abonne : ${abonnesPage.content}">
+                    <td th:text="${abonne.id}">1</td>
+                    <td th:text="${abonne.nom}">Rakoto</td>
+                    <td th:text="${abonne.adresse}">Centre</td>
+                    <td th:text="${abonne.telephone}">034xxxxxxx</td>
+                    <td>
+                        <button type="button" class="btn btn-warning btn-sm"
+                                data-bs-toggle="modal" data-bs-target="#editAbonneModal"
+                                th:attr="data-id=${abonne.id}, data-nom=${abonne.nom}, data-adresse=${abonne.adresse}, data-telephone=${abonne.telephone}">
+                            Modifier
+                        </button>
+                        <a th:href="@{'/abonnes/delete/' + ${abonne.id}}" class="btn btn-danger btn-sm ms-1"
+                           onclick="return confirm('Supprimer cet abonné ?');">Supprimer</a>
+                    </td>
+                </tr>
             </tbody>
         </table>
 
@@ -139,11 +157,10 @@
                 </li>
             </ul>
         </nav>
-
     </div>
 </div>
 
-<!-- Modal pour MODIFIER un abonné -->
+<!-- Modal pour MODIFIER -->
 <div class="modal fade" id="editAbonneModal" tabindex="-1" aria-labelledby="editAbonneModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -176,13 +193,11 @@
     </div>
 </div>
 
-<!-- JS (pas de Thymeleaf inline ici) -->
+<!-- JS -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Toggle text du bouton Ajouter / Fermer
     const btnToggle = document.getElementById('btnToggleForm');
     const collapseEl = document.getElementById('formAbonne');
-    // initialise collapse sans le toggler automatique
     const bsCollapse = new bootstrap.Collapse(collapseEl, {toggle: false});
 
     collapseEl.addEventListener('shown.bs.collapse', function () {
@@ -192,25 +207,65 @@ document.addEventListener('DOMContentLoaded', function () {
         btnToggle.textContent = 'Ajouter un Abonné';
     });
 
-    // Remplir le modal d'édition quand il s'ouvre (client-side)
+    // Modal
     const editModal = document.getElementById('editAbonneModal');
     editModal.addEventListener('show.bs.modal', function (event) {
         const button = event.relatedTarget;
-        const id = button.getAttribute('data-id') || '';
-        const nom = button.getAttribute('data-nom') || '';
-        const adresse = button.getAttribute('data-adresse') || '';
-        const telephone = button.getAttribute('data-telephone') || '';
-
-        document.getElementById('modal-abonne-id').value = id;
-        document.getElementById('modal-abonne-nom').value = nom;
-        document.getElementById('modal-abonne-adresse').value = adresse;
-        document.getElementById('modal-abonne-telephone').value = telephone;
-
-        // focus sur le champ nom pour meilleure UX
-        setTimeout(function(){ document.getElementById('modal-abonne-nom').focus(); }, 200);
+        document.getElementById('modal-abonne-id').value = button.getAttribute('data-id');
+        document.getElementById('modal-abonne-nom').value = button.getAttribute('data-nom');
+        document.getElementById('modal-abonne-adresse').value = button.getAttribute('data-adresse');
+        document.getElementById('modal-abonne-telephone').value = button.getAttribute('data-telephone');
+        setTimeout(() => document.getElementById('modal-abonne-nom').focus(), 200);
     });
+
+    
 });
 </script>
+
+<script>
+    // Recherche AJAX
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById("searchInput");
+    const tableBody = document.getElementById("abonnesBody");
+    let timeout = null;
+
+    searchInput.addEventListener("input", () => { // ← input au lieu de keyup
+        clearTimeout(timeout);
+        timeout = setTimeout(async () => {
+            const keyword = searchInput.value.trim();
+            try {
+                const response = await fetch(`/abonnes/search?keyword=${encodeURIComponent(keyword)}`);
+                const abonnes = await response.json();
+
+                tableBody.innerHTML = abonnes.map(a => `
+                    <tr>
+                        <td>${a.id}</td>
+                        <td>${a.nom}</td>
+                        <td>${a.adresse}</td>
+                        <td>${a.telephone}</td>
+                        <td>
+                            <button type="button" class="btn btn-warning btn-sm"
+                                data-bs-toggle="modal" data-bs-target="#editAbonneModal"
+                                data-id="${a.id}" data-nom="${a.nom}"
+                                data-adresse="${a.adresse}" data-telephone="${a.telephone}">
+                                Modifier
+                            </button>
+                            <a href="/abonnes/delete/${a.id}" class="btn btn-danger btn-sm ms-1"
+                               onclick="return confirm('Supprimer cet abonné ?');">Supprimer</a>
+                        </td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                console.error("Erreur recherche:", err);
+            }
+        }, 300); // délai pour limiter les requêtes
+    });
+
+    // Empêche le submit du form parent
+    searchInput.closest('form')?.addEventListener('submit', e => e.preventDefault());
+});
+</script>
+
 
 </body>
 </html>
