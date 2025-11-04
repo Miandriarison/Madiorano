@@ -54,4 +54,11 @@ public class AbonneController {
     public List<Abonne> searchAbonnes(@RequestParam String keyword) {
         return abonneService.search(keyword);
     }
+
+    @GetMapping("/abonnes/search")
+    @ResponseBody
+    public List<Abonne> search(@RequestParam String keyword) {
+        return abonneService.search(keyword);
+    }
+
 }
